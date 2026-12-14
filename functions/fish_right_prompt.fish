@@ -1,6 +1,6 @@
 function fish_right_prompt -d "Prints right prompt"
     if set -l branch_name (__prompt_git_branch_name)
-        set -l git_symbol (__prompt_git_symbol)
+        set -l git_symbol (__prompt_git_symbol $branch_name)
         set -l git_color
         set -l git_modified_files (__prompt_git_modified_files)
         set -l git_changed_files
