@@ -1,11 +1,11 @@
 function fish_prompt -d "Prints left prompt"
     set -l last_status  $status
-    set -l glyph        "\$"
+    set -l glyph        '$'
     set -l glyph_color  (set_color normal)
     set -l pwd          (prompt_pwd)
     set -l pwd_color    (set_color blue)
 
-    if test (id -u "$USER") -eq 0
+    if fish_is_root_user
         set glyph "#"
     end
 
@@ -21,5 +21,5 @@ function fish_prompt -d "Prints left prompt"
         end
     end
 
-    printf "$pwd_color$pwd $glyph_color$glyph "
+    printf '%s%s %s%s ' $pwd_color $pwd $glyph_color $glyph
 end
