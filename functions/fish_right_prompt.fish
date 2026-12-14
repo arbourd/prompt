@@ -22,15 +22,22 @@ function fish_right_prompt -d "Prints right prompt"
     set -l git_symbol
     if test -n "$ab"
         string split ' ' -- $ab | read -l -L ahead behind
-        # Pushes can go to a different remote (a fork), so count ahead against it
         if test $ahead -gt 0
-            set -l refs (command git for-each-ref --format='%(refname) %(push:remotename) %(ahead-behind:HEAD)' \
+            set -l refs (command git for-each-ref --format='%(refname) %(ahead-behind:HEAD) %(push) %(upstream) %(push:remotename) %(upstream:remotename)' \
                 refs/heads/$branch "refs/remotes/*/$branch" 2>/dev/null)
-            set -l push (string split -f2 ' ' -- $refs[1])
-            set -l ref (string escape --style=regex -- "refs/remotes/$push/$branch")
-            set -l pushed (string replace -rf "^$ref \S* \d+ (\d+)\$" '$1' -- $refs)
-            and test -n "$push"
-            and set ahead $pushed
+            set -l local_ref_fields (string split ' ' -- $refs[1])
+            set -l push_ref $local_ref_fields[4]
+            # Git can omit %(push) for a fork even when a plain push updates the same-name branch.
+            if test -z "$push_ref"; and test -n "$local_ref_fields[6]"; and test "$local_ref_fields[6]" != "$local_ref_fields[7]"
+                set push_ref refs/remotes/$local_ref_fields[6]/$branch
+            end
+            if test -n "$push_ref"; and test "$push_ref" != "$local_ref_fields[5]"
+                set -l push_ref_pattern (string escape --style=regex -- $push_ref)
+                # Git counts from each ref, so its behind count is how far HEAD is ahead.
+                set -l ahead_of_push (string replace -rf "^$push_ref_pattern \d+ (\d+) .*" '$1' -- $refs)
+                or set ahead_of_push (command git rev-list --count "$push_ref..HEAD" -- 2>/dev/null)
+                and set ahead $ahead_of_push
+            end
         end
 
         switch "$behind $ahead"

@@ -23,14 +23,13 @@ jobs:
 
       - name: Install plugin and fishtape
         run: |
-          curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
-          or exit 1
-          fisher install jorgebucaran/fishtape "$GITHUB_WORKSPACE"
+          curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/4.4.8/functions/fisher.fish | source
+          test $pipestatus[1] -eq 0; or exit 1
+          fisher install jorgebucaran/fishtape@4.1.1 "$GITHUB_WORKSPACE"
 
       - name: Smoke test
         run: |
-          fish_prompt
-          or exit 1
+          fish_prompt; or exit 1
           echo
           fish_right_prompt
 
