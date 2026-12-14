@@ -1,32 +1,38 @@
 name: ci
 
 on:
-  pull_request:
   push:
-    branches:
-      - main
+    branches: [main]
+  pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: fish {0}
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: install fish
+      - name: Install fish
+        shell: bash
         run: |
-          sudo apt-add-repository -yn ppa:fish-shell/release-4
-          sudo apt-get update
+          sudo apt-add-repository -y ppa:fish-shell/release-4
           sudo apt-get install -y fish
 
-      - name: install fisher
-        shell: fish {0}
+      - name: Install plugin and fishtape
         run: |
-          curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
-          fisher install $GITHUB_WORKSPACE
+          curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
+          or exit 1
+          fisher install jorgebucaran/fishtape "$GITHUB_WORKSPACE"
 
-      - shell: fish {0}
-        run: fish_prompt
+      - name: Smoke test
+        run: |
+          fish_prompt
+          or exit 1
+          echo
+          fish_right_prompt
 
-      - shell: fish {0}
-        run: fish_right_prompt
+      - name: Test
+        run: fishtape tests/*.fish
